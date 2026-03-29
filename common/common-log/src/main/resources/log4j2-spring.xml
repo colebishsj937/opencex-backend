@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+
+<Configuration status="WARN" monitorInterval="30">
+    <Properties>
+        <!-- 应用名称（优先级：JVM参数 > 环境变量 > 默认值） -->
+        <Property name="app.name">${sys:APP_NAME:-${env:APP_NAME:-application}}</Property>
+        
+        <!-- 日志路径（优先级：JVM参数 > 环境变量 > 默认值） -->
+        <Property name="log.path">${sys:LOG_PATH:-${env:LOG_PATH:-${sys:user.home}/logs}}</Property>
+        
+        <!-- 滚动模式：yyyyMMdd=按天, yyyyMMddHHmm=按分钟 -->
+        <Property name="log.roll.pattern">${sys:LOG_ROLL_PATTERN:-${env:LOG_ROLL_PATTERN:-yyyyMMdd}}</Property>
+        
+        <!-- 日志格式 -->
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n</Property>
+        
+        <!-- BytePlus TLS 配置 -->
+        <!-- 注意：避免属性名与环境变量名相同，防止循环引用 -->
+        <!-- 现在只从环境变量读取配置，不再从系统属性读取 -->
+        <Property name="BYTEPLUS_TLS_ENDPOINT">${env:BYTEPLUS_TLS_ENDPOINT:-${env:VOLCENGINE_ENDPOINT:-}}</Property>
+        <Property name="BYTEPLUS_TLS_ACCESS_KEY_ID">${env:BYTEPLUS_TLS_ACCESS_KEY_ID:-${env:VOLCENGINE_ACCESS_KEY_ID:-}}</Property>
+        <Property name="BYTEPLUS_TLS_ACCESS_KEY_SECRET">${env:BYTEPLUS_TLS_ACCESS_KEY_SECRET:-${env:VOLCENGINE_ACCESS_KEY_SECRET:-}}</Property>
+        <Property name="BYTEPLUS_TLS_REGION">${env:BYTEPLUS_TLS_REGION:-${env:VOLCENGINE_REGION:-ap-southeast-1}}</Property>
+        <!-- 注意：projectId和topicId现在通过系统属性设置（由BytePlusTLSAutoConfiguration设置） -->
+        <!-- 使用不同的属性名避免与环境变量名相同，防止循环引用 -->
+        <Property name="TLS_PROJECT_ID">${sys:byteplus.tls.projectId:-}</Property>
+        <Property name="TLS_TOPIC_ID">${sys:byteplus.tls.topicId:-}</Property>
+        <Property name="BYTEPLUS_TLS_BATCH_SIZE">${env:BYTEPLUS_TLS_BATCH_SIZE:-100}</Property>
+        <Property name="BYTEPLUS_TLS_FLUSH_INTERVAL_SECONDS">${env:BYTEPLUS_TLS_FLUSH_INTERVAL_SECONDS:-5}</Property>
+
+        <Property name="mybatis.sql.log.level">${sys:MYBATIS_SQL_LOG_LEVEL:-${env:MYBATIS_SQL_LOG_LEVEL:-INFO}}</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- 控制台输出 -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+
+        <RollingFile name="RollingLogFile" 
+                     fileName="${log.path}/${app.name}.log"
+                     filePattern="${log.path}/${app.name}-%d{${log.roll.pattern}}-%i.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <!-- 按时间滚动（默认按天） -->
+                <TimeBasedTriggeringPolicy/>
+                <!-- 按大小滚动（200MB） -->
+                <SizeBasedTriggeringPolicy size="200MB"/>
+            </Policies>
+            <!-- 最多保留 15 个文件（不包括当前正在写入的文件），超过会自动删除最旧的文件 -->
+            <DefaultRolloverStrategy max="10"/>
+        </RollingFile>
+
+        <!-- 异步日志包装器（提升性能，不影响滚动） -->
+        <Async name="AsyncRollingLogFile" bufferSize="262144">
+            <AppenderRef ref="RollingLogFile"/>
+        </Async>
+
+        <!-- BytePlus TLS Appender -->
+        <BytePlusTLS name="BytePlusTLS"
+                     endpoint="${BYTEPLUS_TLS_ENDPOINT}"
+                     accessKeyId="${BYTEPLUS_TLS_ACCESS_KEY_ID}"
+                     accessKeySecret="${BYTEPLUS_TLS_ACCESS_KEY_SECRET}"
+                     region="${BYTEPLUS_TLS_REGION}"
+                     projectId="${TLS_PROJECT_ID}"
+                     topicId="${TLS_TOPIC_ID}"
+                     batchSize="${BYTEPLUS_TLS_BATCH_SIZE}"
+                     flushIntervalSeconds="${BYTEPLUS_TLS_FLUSH_INTERVAL_SECONDS}">
+            <ThresholdFilter level="INFO" onMatch="ACCEPT" onMismatch="DENY"/>
+        </BytePlusTLS>
+    </Appenders>
+
+    <Loggers>
+        <!-- Spring 框架日志 -->
+        <Logger name="org.springframework" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+        </Logger>
+
+        <!-- Nacos 日志 -->
+        <Logger name="com.alibaba.nacos" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+        </Logger>
+
+        <!-- BytePlus SDK 日志（避免循环） -->
+        <Logger name="com.volcengine" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+        </Logger>
+
+        <!-- BytePlus TLS Appender 日志（避免循环） -->
+        <Logger name="com.exchange.log.appender" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+        </Logger>
+
+        <!-- MyBatis 核心日志 -->
+        <Logger name="org.apache.ibatis" level="${mybatis.sql.log.level}" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+        </Logger>
+        <!-- MyBatis SQL 日志（通过 org.apache.ibatis.logging.jdbc 输出） -->
+        <Logger name="org.apache.ibatis.logging.jdbc" level="${mybatis.sql.log.level}" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+        </Logger>
+
+        <!-- 业务日志（上传到 BytePlus TLS） -->
+        <Logger name="com.exchange" level="${mybatis.sql.log.level}" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+            <AppenderRef ref="BytePlusTLS"/>
+        </Logger>
+
+        <!-- Root Logger -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AsyncRollingLogFile"/>
+        </Root>
+    </Loggers>
+</Configuration>

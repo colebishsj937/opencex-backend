@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.spot</groupId>
+        <artifactId>spot</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>spot-ws</artifactId>
+
+    <dependencies>
+        <!-- Spot Entity -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>spot-entity</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Common Core (基础依赖，包含Spring Boot Web) -->
+        <dependency>
+            <groupId>com.exchange</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+
+        <!-- Common Log (日志配置) -->
+        <dependency>
+            <groupId>com.exchange</groupId>
+            <artifactId>common-log</artifactId>
+        </dependency>
+
+        <!-- Common Redis (Redis客户端) -->
+        <dependency>
+            <groupId>com.exchange</groupId>
+            <artifactId>common-redis</artifactId>
+        </dependency>
+
+        <!-- Common Nacos (服务发现和配置中心) -->
+        <dependency>
+            <groupId>com.exchange</groupId>
+            <artifactId>common-nacos</artifactId>
+        </dependency>
+
+        <!-- Common RocketMQ (消息队列) -->
+        <dependency>
+            <groupId>com.exchange</groupId>
+            <artifactId>common-rocket</artifactId>
+        </dependency>
+
+        <!-- Common MyBatis Plus (数据库访问) -->
+        <dependency>
+            <groupId>com.exchange</groupId>
+            <artifactId>common-mybatisPlus</artifactId>
+        </dependency>
+
+        <!-- Jackson (JSON处理) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+        </dependency>
+
+        <!-- Spring Boot WebSocket -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- Caffeine Cache (本地缓存) -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>${project.name}</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>2.7.18</version>
+                <configuration>
+                    <mainClass>com.spot.SpotWsApplication</mainClass>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

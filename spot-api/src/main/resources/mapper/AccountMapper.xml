@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.spot.mapper.AccountMapper">
+
+    <!-- 撤单退币：从冻结余额(coldMoney)扣除，增加到可用余额(hotMoney) -->
+    <update id="refundFromFrozenToAvailable">
+        UPDATE account
+        SET hot_money = hot_money + #{refundAmount},
+            cold_money = cold_money - #{refundAmount},
+            mtime = now()
+        WHERE id = #{accountId}
+          AND cold_money >= #{refundAmount}
+    </update>
+
+    <!-- 扣除冻结余额 -->
+    <update id="deductFrozenBalance">
+        UPDATE account
+        SET cold_money = cold_money - #{frozenAmount},
+            mtime = now()
+        WHERE id = #{accountId}
+          AND cold_money >= #{frozenAmount}
+    </update>
+
+    <!-- 增加可用余额 -->
+    <update id="addAvailableBalance">
+        UPDATE account
+        SET hot_money = hot_money + #{availableAmount},
+            mtime = now()
+        WHERE id = #{accountId}
+    </update>
+
+    <!-- 增加冻结余额 -->
+    <update id="addFrozenBalance">
+        UPDATE account
+        SET cold_money = cold_money + #{frozenAmount},
+            mtime = now()
+        WHERE id = #{accountId}
+    </update>
+
+    <!-- 冻结金额：从可用余额(hotMoney)扣除，增加到冻结余额(coldMoney) -->
+    <update id="freezeFromAvailableToFrozen">
+        UPDATE account
+        SET hot_money = hot_money - #{freezeAmount},
+            cold_money = cold_money + #{freezeAmount},
+            mtime = now()
+        WHERE id = #{accountId}
+          AND hot_money >= #{freezeAmount}
+    </update>
+
+    <!-- 扣除可用余额 -->
+    <update id="deductAvailableBalance">
+        UPDATE account
+        SET hot_money = hot_money - #{availableAmount},
+            mtime = now()
+        WHERE id = #{accountId}
+          AND hot_money >= #{availableAmount}
+    </update>
+
+    <!-- 从可用余额转到提现金额：从可用余额(hotMoney)扣除，增加到提现金额(withdrawMoney) -->
+    <update id="freezeFromAvailableToWithdraw">
+        UPDATE account
+        SET hot_money = hot_money - #{withdrawAmount},
+            withdraw_money = withdraw_money + #{withdrawAmount},
+            mtime = now()
+        WHERE id = #{accountId}
+          AND hot_money >= #{withdrawAmount}
+    </update>
+
+</mapper>

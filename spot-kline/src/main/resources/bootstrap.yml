@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: spot-kline
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      # Nacos服务发现配置
+      discovery:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: DEFAULT_GROUP
+        enabled: true
+      # Nacos配置中心配置
+      config:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: DEFAULT_GROUP
+        file-extension: yaml
+        enabled: true
+        # 共享配置
+        shared-configs:
+          - data-id: common-${spring.profiles.active}.yaml
+            group: DEFAULT_GROUP
+            refresh: true

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.spot.mapper.UserDepositAddrMapper">
+    <resultMap id="BaseResultMap" type="com.spot.entity.UserDepositAddr">
+        <id column="id" property="id" jdbcType="INTEGER"/>
+        <result column="uid" property="uid" jdbcType="INTEGER"/>
+        <result column="symbol" property="symbol" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="address_hash" property="addressHash" jdbcType="VARCHAR"/>
+        <result column="main_coin_type" property="mainCoinType" jdbcType="INTEGER"/>
+        <result column="mainnet" property="mainnet" jdbcType="VARCHAR"/>
+        <result column="ctime" property="ctime" jdbcType="TIMESTAMP"/>
+        <result column="mtime" property="mtime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, uid, symbol, address, address_hash, main_coin_type, mainnet, ctime, mtime
+    </sql>
+
+    <select id="selectDepositAddressesV3" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user_deposit_addr
+        WHERE uid = #{userId}
+        AND mainnet = #{mainnet}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 根据地址哈希查询记录 -->
+    <select id="findByAddressHash" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM
+        user_deposit_addr
+        WHERE
+        address_hash = #{addressHash}
+        <if test="mainCoinType != null and mainCoinType != ''">
+            AND main_coin_type = #{mainCoinType}
+        </if>
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
+</mapper>

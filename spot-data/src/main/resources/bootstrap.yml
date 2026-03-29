@@ -1,0 +1,34 @@
+spring:
+  profiles:
+    active: dev
+  application:
+    name: spot-data
+  main:
+    allow-bean-definition-overriding: true
+    allow-eager-init: false
+  # Spring Boot 2.4+ 必须添加此配置来导入 Nacos 配置
+  # 先加载公共配置 common-dev.yaml，再加载应用特定配置
+  # optional: 表示配置不存在时不报错，允许应用启动
+  config:
+    import:
+      - optional:nacos:common-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+  cloud:
+    nacos:
+      # Nacos 服务发现配置
+      discovery:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: DEFAULT_GROUP
+        username: nacos
+        password: nacos
+      # Nacos 配置中心配置
+      config:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: DEFAULT_GROUP
+        username: nacos
+        password: nacos
+        # 配置文件格式
+        file-extension: yaml
+

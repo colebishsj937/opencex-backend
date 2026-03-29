@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.user.mapper.AgentUserMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.user.entity.AgentUser">
+        <id column="id" property="id" />
+        <result column="uid" property="uid" />
+        <result column="pid" property="pid" />
+        <result column="invite_code" property="inviteCode" />
+        <result column="type" property="type" />
+        <result column="audit_status" property="auditStatus" />
+        <result column="ctime" property="ctime" />
+        <result column="mtime" property="mtime" />
+        <result column="audit_time" property="auditTime" />
+        <result column="take_date" property="takeDate" />
+        <result column="uid_path" property="uidPath" />
+        <result column="level" property="level" />
+        <result column="company_id" property="companyId" />
+        <result column="role_id" property="roleId" />
+        <result column="role_name" property="roleName" />
+        <result column="child_role_id" property="childRoleId" />
+        <result column="child_role_name" property="childRoleName" />
+        <result column="status" property="status" />
+        <result column="rebate_rate" property="rebateRate" />
+        <result column="spot_rebate_rate" property="spotRebateRate" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, uid, pid, invite_code, type, audit_status, ctime, mtime, audit_time,
+        take_date, uid_path, level, company_id, role_id, role_name, child_role_id,
+        child_role_name, status, rebate_rate, spot_rebate_rate
+    </sql>
+    <select id="findUserByUid" resultType="com.user.entity.AgentUser" parameterType="java.lang.Long">
+        select * from agent_user where uid = #{uid} limit 1;
+    </select>
+
+</mapper>
+

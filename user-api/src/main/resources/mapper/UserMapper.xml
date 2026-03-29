@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.user.mapper.UserMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.user.entity.User">
+        <id column="id" property="id" />
+        <result column="country_code" property="countryCode" />
+        <result column="mobile_number" property="mobileNumber" />
+        <result column="email" property="email" />
+        <result column="login_pword" property="loginPword" />
+        <result column="capital_pword" property="capitalPword" />
+        <result column="nickname" property="nickname" />
+        <result column="signature_info" property="signatureInfo" />
+        <result column="logo_info" property="logoInfo" />
+        <result column="picture_url" property="pictureUrl" />
+        <result column="login_status" property="loginStatus" />
+        <result column="loginexpire_time" property="loginexpireTime" />
+        <result column="exc_status" property="excStatus" />
+        <result column="excexpire_time" property="excexpireTime" />
+        <result column="withdraw_status" property="withdrawStatus" />
+        <result column="withdrawexpire_time" property="withdrawexpireTime" />
+        <result column="ctime" property="ctime" />
+        <result column="mtime" property="mtime" />
+        <result column="google_authenticator_status" property="googleAuthenticatorStatus" />
+        <result column="google_authenticator_key" property="googleAuthenticatorKey" />
+        <result column="mobile_authenticator_status" property="mobileAuthenticatorStatus" />
+        <result column="status" property="status" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, country_code, mobile_number, email, login_pword, capital_pword,
+        nickname, signature_info, logo_info, picture_url, login_status,
+        loginexpire_time, exc_status, excexpire_time, withdraw_status, withdrawexpire_time,
+        ctime, mtime, google_authenticator_status, google_authenticator_key, 
+        mobile_authenticator_status, status
+    </sql>
+
+    <!-- 根据邮箱查询用户 -->
+    <select id="getUserByEmail" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM user 
+        WHERE email = #{email} 
+        LIMIT 1
+    </select>
+
+    <!-- 根据邮箱或手机号查询用户 -->
+    <select id="getUserByEmailOrMobile" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM user 
+        WHERE mobile_number = #{authAccount} OR email = #{authAccount}
+        LIMIT 1
+    </select>
+
+</mapper>
+

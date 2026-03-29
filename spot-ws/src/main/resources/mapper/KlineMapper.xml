@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.spot.mapper.KlineMapper">
+    
+    <resultMap id="BaseResultMap" type="com.spot.entity.Kline">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="period" property="period" jdbcType="VARCHAR"/>
+        <result column="open" property="open" jdbcType="DECIMAL"/>
+        <result column="close" property="close" jdbcType="DECIMAL"/>
+        <result column="high" property="high" jdbcType="DECIMAL"/>
+        <result column="low" property="low" jdbcType="DECIMAL"/>
+        <result column="volume" property="volume" jdbcType="DECIMAL"/>
+        <result column="turnover" property="turnover" jdbcType="DECIMAL"/>
+        <result column="beginTime" property="beginTime" jdbcType="BIGINT"/>
+        <result column="endTime" property="endTime" jdbcType="BIGINT"/>
+    </resultMap>
+    
+    <!-- 查询指定周期和时间范围的K线数据 -->
+    <select id="selectByPeriodAndTimeRange" resultMap="BaseResultMap">
+        SELECT * FROM ${tableName}
+        WHERE period = #{period}
+        <if test="startTime != null">
+            AND beginTime &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND beginTime &lt;= #{endTime}
+        </if>
+        ORDER BY beginTime ASC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+    
+    <!-- 查询最近的K线数据 -->
+    <select id="selectRecentKlines" resultMap="BaseResultMap">
+        SELECT * FROM ${tableName}
+        WHERE period = #{period}
+        ORDER BY beginTime DESC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+</mapper>
+

@@ -1,0 +1,67 @@
+﻿# common-permissions 模块配置示例
+# 权限拦截器配置
+
+exchange:
+  permissions:
+    # 完全排除的路径（不进行任何拦截，包括 token 和 sign 验证）
+    # 格式：逗号分隔的路径列表，支持 Ant 路径匹配模式（如 ** 表示多级路径）
+    # 默认值：/error,/actuator/**,/health,/favicon.ico
+    exclude-paths: /error,/actuator/**,/health,/favicon.ico,/swagger-ui/**,/v3/api-docs/**,/doc.html,/webjars/**
+
+    # 最小签名版本号（数字，例如 10 表示 v10 及以上版本需要签名验证）
+    # 默认值：10
+    # 可通过 Nacos 配置中心动态修改，修改后需要重启应用生效
+    min-sign-version: 10
+
+    # Token 验证排除的路径（这些路径不需要验证 token，但仍需要验证 sign）
+    # 格式：逗号分隔的路径列表，支持 Ant 路径匹配模式
+    # 注意：只有达到最小签名版本的 API 才会进行 sign 验证
+    # 示例：公开接口、登录接口等不需要 token 但需要 sign 的场景
+    token-exclude-paths: /api/v10/public/**,/api/v10/login,/api/v10/register,/api/v10/forgot-password,/api/v10/captcha/**
+
+    # Sign 验证排除的路径（这些路径不需要验证 sign，但仍需要验证 token）
+    # 格式：逗号分隔的路径列表，支持 Ant 路径匹配模式
+    # 示例：内部接口、低版本 API（低于最小签名版本）等需要 token 但不需要 sign 的场景
+    sign-exclude-paths: /api/v1/**,/api/v2/**,/api/v9/**,/internal/**
+
+    # 请求时间验证配置
+    request-time-validation:
+      # 是否启用请求时间验证
+      # 默认值：false
+      # 可通过 Nacos 配置中心动态修改，修改后需要重启应用生效
+      enabled: false
+      
+      # 请求时间验证排除的路径（这些路径即使开启了请求时间验证，也不需要校验请求时间参数）
+      # 格式：逗号分隔的路径列表，支持 Ant 路径匹配模式
+      # 可通过 Nacos 配置中心动态修改，修改后需要重启应用生效
+      # 示例：某些特殊接口、内部接口等不需要请求时间校验的场景
+      exclude-paths: /api/v1/**,/api/v2/**,/internal/**
+
+    # 请求防抖配置
+    debounce:
+      # 是否启用请求防抖
+      # 默认值：false
+      # 启用后，同一用户对同一接口的重复请求会被拦截，返回"重复请求"错误
+      # 防抖基于 uid + 请求地址，使用 Redis 分布式锁实现
+      # 可通过 Nacos 配置中心动态修改，修改后需要重启应用生效
+      enabled: false
+      
+      # 请求防抖锁的过期时间（秒）
+      # 默认值：30
+      # 如果请求处理时间超过此时间，锁会自动过期释放
+      # 建议根据接口的平均处理时间设置，一般设置为平均处理时间的 2-3 倍
+      lock-expire-seconds: 30
+      
+      # 请求防抖时间窗口（秒）
+      # 默认值：1
+      # 在时间窗口内，同一用户对同一接口的重复请求会被拦截
+      # 即使第一个请求已经处理完成，锁也会保持到时间窗口结束
+      # 这样可以防止短时间内（如1秒内）的重复请求
+      time-window-seconds: 1
+      
+      # 请求防抖排除的路径（这些路径不需要进行防抖检查）
+      # 格式：逗号分隔的路径列表，支持 Ant 路径匹配模式
+      # 可通过 Nacos 配置中心动态修改，修改后需要重启应用生效
+      # 示例：查询类接口、公共接口等不需要防抖的场景
+      exclude-paths: /api/v10/common/**,/api/v10/public/**,/api/v10/query/**
+

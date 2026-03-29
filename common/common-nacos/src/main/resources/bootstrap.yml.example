@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: your-application-name
+  # Spring Boot 2.4+ 必须添加此配置来导入 Nacos 配置
+  # 配置文件名格式：${spring.application.name}-${spring.profiles.active}.${file-extension}
+  # 例如：your-application-name-dev.yaml
+  config:
+    import: nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+  cloud:
+    nacos:
+      # Nacos 服务发现配置
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        # 服务注册的IP地址（可选）
+        # ip: 
+        # 服务注册的端口（可选）
+        # port: 
+      # Nacos 配置中心配置
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        # 配置文件格式
+        file-extension: yaml
+        # 是否启用配置中心
+        enabled: true
+        # 共享配置（可选）
+        # shared-configs:
+        #   - data-id: shared-config.yaml
+        #     group: SHARED_GROUP
+        #     refresh: true
+
+# Exchange 权限配置
+exchange:
+  permissions:
+    # 完全排除的路径（不进行任何验证）
+    exclude-paths: /error,/actuator/**,/health,/favicon.ico
+    # Token验证排除的路径（这些路径不需要验证token，但仍需要验证sign）
+    # 格式：逗号分隔的路径列表，支持Ant路径模式（如 /api/public/**,/login）
+    token-exclude-paths: /api/public/**,/login,/register
+    # Sign验证排除的路径（这些路径不需要验证sign，但仍需要验证token）
+    # 格式：逗号分隔的路径列表，支持Ant路径模式（如 /api/internal/**）
+    sign-exclude-paths: /api/internal/**

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.spot.mapper.KlineMapper">
+    
+    <resultMap id="BaseResultMap" type="com.spot.entity.Kline">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="period" property="period" jdbcType="VARCHAR"/>
+        <result column="open" property="open" jdbcType="DECIMAL"/>
+        <result column="close" property="close" jdbcType="DECIMAL"/>
+        <result column="high" property="high" jdbcType="DECIMAL"/>
+        <result column="low" property="low" jdbcType="DECIMAL"/>
+        <result column="volume" property="volume" jdbcType="DECIMAL"/>
+        <result column="turnover" property="turnover" jdbcType="DECIMAL"/>
+        <result column="beginTime" property="beginTime" jdbcType="BIGINT"/>
+        <result column="endTime" property="endTime" jdbcType="BIGINT"/>
+    </resultMap>
+    
+    <!-- 查询指定周期和开始时间的K线数据 -->
+    <select id="selectByPeriodAndBeginTime" resultMap="BaseResultMap">
+        SELECT * FROM ${tableName}
+        WHERE period = #{period} AND beginTime = #{beginTime}
+        LIMIT 1
+    </select>
+    
+    <!-- 插入K线数据 -->
+    <insert id="insertKline" parameterType="com.spot.entity.Kline" useGeneratedKeys="true" keyProperty="kline.id">
+        INSERT INTO ${tableName} (period, open, close, high, low, volume, turnover, beginTime, endTime)
+        VALUES (#{kline.period}, #{kline.open}, #{kline.close}, #{kline.high}, #{kline.low}, 
+                #{kline.volume}, #{kline.turnover}, #{kline.beginTime}, #{kline.endTime})
+    </insert>
+    
+    <!-- 更新K线数据 -->
+    <update id="updateKline">
+        UPDATE ${tableName}
+        SET open = #{kline.open},
+            close = #{kline.close},
+            high = #{kline.high},
+            low = #{kline.low},
+            volume = #{kline.volume},
+            turnover = #{kline.turnover},
+            endTime = #{kline.endTime}
+        WHERE id = #{kline.id}
+    </update>
+    
+    <!-- 检查表是否存在 -->
+    <select id="checkTableExists" resultType="int">
+        SELECT COUNT(*)
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = #{tableName}
+    </select>
+    
+    <!-- 创建K线表 -->
+    <update id="createKlineTable">
+        CREATE TABLE IF NOT EXISTS ${tableName} (
+            `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+            `period` varchar(20) NOT NULL COMMENT '周期',
+            `open` decimal(20,8) NOT NULL COMMENT '开盘价',
+            `close` decimal(20,8) NOT NULL COMMENT '收盘价',
+            `high` decimal(20,8) NOT NULL COMMENT '最高价',
+            `low` decimal(20,8) NOT NULL COMMENT '最低价',
+            `volume` decimal(20,8) NOT NULL COMMENT '成交量',
+            `turnover` decimal(20,8) NOT NULL COMMENT '成交额',
+            `beginTime` bigint NOT NULL COMMENT '开始时间',
+            `endTime` bigint NOT NULL COMMENT '结束时间',
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uk_period_beginTime` (`period`, `beginTime`),
+            KEY `idx_period` (`period`),
+            KEY `idx_beginTime` (`beginTime`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='K线数据表'
+    </update>
+    
+    <!-- 批量查询K线数据 -->
+    <select id="selectByBeginTimes" resultMap="BaseResultMap">
+        SELECT * FROM ${tableName}
+        WHERE period = #{period}
+        <if test="beginTimes != null and beginTimes.size() > 0">
+            AND beginTime IN
+            <foreach collection="beginTimes" item="time" open="(" separator="," close=")">
+                #{time}
+            </foreach>
+        </if>
+        ORDER BY id DESC
+    </select>
+    
+    <!-- 批量插入K线数据 -->
+    <insert id="batchInsertKline">
+        INSERT INTO ${tableName} (period, open, close, high, low, volume, turnover, beginTime, endTime)
+        VALUES
+        <foreach collection="klines" item="kline" separator=",">
+            (#{kline.period}, #{kline.open}, #{kline.close}, #{kline.high}, #{kline.low},
+             #{kline.volume}, #{kline.turnover}, #{kline.beginTime}, #{kline.endTime})
+        </foreach>
+    </insert>
+    
+    <!-- 查询指定周期和时间范围的K线数据 -->
+    <select id="selectByPeriodAndTimeRange" resultMap="BaseResultMap">
+        SELECT * FROM ${tableName}
+        WHERE period = #{period}
+        <if test="startTime != null">
+            AND beginTime &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND beginTime &lt;= #{endTime}
+        </if>
+        ORDER BY beginTime ASC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+</mapper>
+
