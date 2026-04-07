@@ -174,7 +174,7 @@ opencex/
 本项目使用 [Business Source License 1.1](./LICENSE)。
 
 非商业用途及评估用途免费。商业用途需购买授权。详见 [LICENSE](./LICENSE)。
-
+联系tg:@maotouying_cc
 ---
 
 ## 参与贡献
