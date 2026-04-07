@@ -185,7 +185,7 @@ The open-source version gives you a working exchange core. The Enterprise Editio
 - **Deployment playbook**: Kubernetes manifests, Helm charts, multi-region setup guide
 - **Production support**: dedicated Slack channel, SLA
 
-Contact: **jason@example.com** | [Book a call](https://cal.com/your-link)
+Contact: **tg:@maotouying_cc** | [Book a call](@maotouying_cc)
 
 ---
 
